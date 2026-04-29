@@ -1,11 +1,16 @@
 from fastapi import FastAPI, Depends, HTTPException
 from sqlalchemy.orm import Session
-
+from sqlalchemy.exc import OperationalError
+import time
 import models, schemas
 from database import engine, SessionLocal
-
-models.Base.metadata.create_all(bind=engine)
-
+for i in range(10):
+    try:
+        models.Base.metadata.create_all(bind=engine)
+        break
+    except OperationalError:
+        print("Waiting for DB...")
+        time.sleep(3)
 app = FastAPI()
 
 # Dependency
